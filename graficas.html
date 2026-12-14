@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gráficas · Servicios sociales de Cádiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fondo: #eef2ec;
+      --superficie: #fff;
+      --texto: #1f3a4d;
+      --texto-suave: #4f6573;
+      --acento: #2f7d6d;
+      --borde: #c9d6cf;
+      --activo: #2f7d6d;
+      --desempleado: #dc7d59;
+      --estudiante: #e6b84a;
+      --jubilado: #587da0;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #142630;
+        --superficie: #1c3240;
+        --texto: #e6eeea;
+        --texto-suave: #a9bcc4;
+        --acento: #6cc3ae;
+        --borde: #2e4a57;
+        color-scheme: dark;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    header, main, footer {
+      max-width: 70rem;
+      margin: 0 auto;
+      padding-inline: 1.25rem;
+    }
+
+    header { padding-top: 3.5rem; }
+
+    h1, h2 {
+      font-family: "Literata", Georgia, serif;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 15ch;
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      color: var(--acento);
+    }
+
+    .subtitulo {
+      max-width: 48rem;
+      margin: 1.25rem 0 0;
+      color: var(--texto-suave);
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+    }
+
+    .estado {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin-top: 1.25rem;
+      padding: .35rem .75rem;
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      color: var(--texto-suave);
+      font-size: .88rem;
+    }
+
+    .estado::before {
+      content: "";
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--acento);
+    }
+
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin: 2.5rem 0 0;
+    }
+
+    .filtros button {
+      appearance: none;
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      padding: .55rem .95rem;
+      background: var(--superficie);
+      color: var(--texto);
+      font: inherit;
+      font-size: .92rem;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .filtros button:hover { transform: translateY(-2px); }
+
+    .filtros button[aria-pressed="true"] {
+      background: var(--acento);
+      color: #fff;
+      border-color: var(--acento);
+    }
+
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 1rem;
+      margin: 2.5rem 0 1.25rem;
+    }
+
+    .dato {
+      padding: 1.25rem;
+      border: 1px solid var(--borde);
+      border-radius: 1rem;
+      background: var(--superficie);
+    }
+
+    .dato strong {
+      display: block;
+      color: var(--acento);
+      font-family: "Literata", Georgia, serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      line-height: 1;
+    }
+
+    .dato span {
+      display: block;
+      margin-top: .55rem;
+      color: var(--texto-suave);
+      font-size: .9rem;
+    }
+
+    .cuadricula {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .grafica {
+      min-width: 0;
+      padding: clamp(1.1rem, 3vw, 1.75rem);
+      border: 1px solid var(--borde);
+      border-radius: 1.25rem;
+      background: var(--superficie);
+      overflow: hidden;
+    }
+
+    .grafica.ancha { grid-column: 1 / -1; }
+
+    .grafica p {
+      margin: .55rem 0 1.25rem;
+      color: var(--texto-suave);
+      font-size: .92rem;
+    }
+
+    .barras-horizontal {
+      display: grid;
+      gap: .9rem;
+    }
+
+    .barra-fila {
+      display: grid;
+      grid-template-columns: minmax(8rem, 1fr) 4fr 2.5rem;
+      gap: .75rem;
+      align-items: center;
+      font-size: .92rem;
+    }
+
+    .barra-trayecto {
+      height: .75rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--borde) 55%, transparent);
+      overflow: hidden;
+    }
+
+    .barra-relleno {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--acento);
+      transition: width .85s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .barra-valor {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-contenedor {
+      display: grid;
+      grid-template-columns: minmax(11rem, 1fr) minmax(8rem, 1fr);
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .donut {
+      width: min(100%, 13rem);
+      aspect-ratio: 1;
+      margin: auto;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(var(--borde) 0 100%);
+      animation: aparecer-donut .8s ease-out both;
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 24%;
+      border-radius: 50%;
+      background: var(--superficie);
+    }
+
+    .donut-centro {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-centro strong {
+      font-family: "Literata", Georgia, serif;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .donut-centro span {
+      color: var(--texto-suave);
+      font-size: .8rem;
+    }
+
+    .leyenda {
+      display: grid;
+      gap: .65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: .9rem;
+    }
+
+    .leyenda li {
+      display: grid;
+      grid-template-columns: .8rem 1fr auto;
+      gap: .55rem;
+      align-items: center;
+    }
+
+    .color {
+      width: .8rem;
+      height: .8rem;
+      border-radius: .2rem;
+    }
+
+    .porcentaje {
+      color: var(--texto-suave);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .barras-edades {
+      height: 15rem;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: .55rem;
+      align-items: end;
+      border-bottom: 1px solid var(--borde);
+      padding-top: 1rem;
+    }
+
+    .edad-columna {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: .35rem;
+      position: relative;
+    }
+
+    .edad-barra {
+      width: min(70%, 2.5rem);
+      height: 0;
+      min-height: 0;
+      border-radius: .4rem .4rem 0 0;
+      background: var(--acento);
+      transition: height .85s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .edad-valor {
+      position: absolute;
+      bottom: calc(var(--altura) + .35rem);
+      font-size: .75rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity .3s ease .65s;
+    }
+
+    .edad-columna.visible .edad-valor { opacity: 1; }
+
+    .edad-etiqueta {
+      padding-bottom: .35rem;
+      color: var(--texto-suave);
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+
+    .apiladas {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .apilada-fila {
+      display: grid;
+      grid-template-columns: minmax(8rem, 1fr) 4fr 2.5rem;
+      gap: .75rem;
+      align-items: center;
+      font-size: .92rem;
+    }
+
+    .apilada-trayecto {
+      display: flex;
+      height: 1.15rem;
+      border-radius: 999px;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--borde) 55%, transparent);
+    }
+
+    .apilada-segmento {
+      width: 0;
+      transition: width .85s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .apilada-total {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nota {
+      max-width: 52rem;
+      margin: 1.25rem 0 0;
+      color: var(--texto-suave);
+      font-size: .86rem;
+    }
+
+    footer {
+      padding-top: 2.5rem;
+      padding-bottom: 3.5rem;
+      color: var(--texto-suave);
+      font-size: .9rem;
+    }
+
+    @keyframes aparecer-donut {
+      from { opacity: 0; transform: scale(.82) rotate(-20deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @media (max-width: 760px) {
+      .cuadricula { grid-template-columns: 1fr; }
+      .grafica.ancha { grid-column: auto; }
+      .donut-contenedor { grid-template-columns: 1fr; }
+      .barra-fila, .apilada-fila {
+        grid-template-columns: 1fr 3fr 2rem;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .barra-fila, .apilada-fila {
+        grid-template-columns: 1fr 2.5rem;
+      }
+      .barra-trayecto, .apilada-trayecto { grid-column: 1 / -1; }
+      .barras-edades { gap: .25rem; }
+      .edad-etiqueta { font-size: .64rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Usuarios de servicios sociales en Cádiz</h1>
+    <p class="subtitulo">Visualización animada de la distribución por población, situación laboral y edad.</p>
+    <p id="estado-datos" class="estado" role="status">Preparando datos…</p>
+    <nav id="filtros" class="filtros" aria-label="Filtrar por población"></nav>
+  </header>
+
+  <main>
+    <section class="resumen" aria-label="Resumen de datos">
+      <div class="dato"><strong id="total">—</strong><span>usuarios en la selección</span></div>
+      <div class="dato"><strong id="edad-media">—</strong><span>edad media</span></div>
+      <div class="dato"><strong id="activo-total">—</strong><span>personas activas</span></div>
+      <div class="dato"><strong id="poblaciones">—</strong><span>poblaciones</span></div>
+    </section>
+
+    <div class="cuadricula">
+      <section class="grafica" aria-labelledby="titulo-poblacion">
+        <h2 id="titulo-poblacion">Usuarios por población</h2>
+        <p>Recuento de registros en cada localidad.</p>
+        <div id="grafica-poblacion" class="barras-horizontal" role="list"></div>
+      </section>
+
+      <section class="grafica" aria-labelledby="titulo-laboral">
+        <h2 id="titulo-laboral">Situación laboral</h2>
+        <p>Distribución normalizada por situación.</p>
+        <div id="grafica-laboral" class="donut-contenedor"></div>
+      </section>
+
+      <section class="grafica ancha" aria-labelledby="titulo-edades">
+        <h2 id="titulo-edades">Distribución por edad</h2>
+        <p>Usuarios agrupados por intervalos de diez años.</p>
+        <div id="grafica-edades" class="barras-edades" role="img" aria-label="Histograma de edades"></div>
+      </section>
+
+      <section class="grafica ancha" aria-labelledby="titulo-comparativa">
+        <h2 id="titulo-comparativa">Situación laboral por población</h2>
+        <p>Comparativa de las situaciones laborales dentro de cada localidad.</p>
+        <div id="grafica-comparativa" class="apiladas"></div>
+        <div id="leyenda-comparativa" class="leyenda" aria-label="Leyenda de situaciones laborales"></div>
+      </section>
+    </div>
+
+    <p class="nota">Los términos masculino y femenino se han agrupado en una única categoría laboral. Las edades se muestran en intervalos cerrados por la izquierda: 10–19, 20–29, etc.</p>
+  </main>
+
+  <footer>
+    Fuente: <em>usuarios_servicios_sociales_Cádiz - Datos anonimizados.csv</em>.
+  </footer>
+
+  <noscript>Esta página necesita JavaScript para generar las gráficas.</noscript>
+
+  <script>
+    const CSV_FALLBACK = `código ,Población,Situación laboral,Edad
+USR-01,Jerez de la Frontera,Desempleada,42
+USR-02,Jerez de la Frontera,Activo,55
+USR-03,Jerez de la Frontera,Estudiante,17
+USR-04,Jerez de la Frontera,Jubilado,68
+USR-05,Jerez de la Frontera,Estudiante,18
+USR-06,Jerez de la Frontera,Activo,31
+USR-07,Jerez de la Frontera,Estudiante,15
+USR-08,Jerez de la Frontera,Desempleado,35
+USR-09,Jerez de la Frontera,Activa,50
+USR-10,Algeciras,Jubilado,64
+USR-11,Algeciras,Desempleada,19
+USR-12,Algeciras,Jubilado,77
+USR-13,Algeciras,Estudiante,12
+USR-14,Algeciras,Activo,37
+USR-15,Algeciras,Estudiante,24
+USR-16,Algeciras,Activo,46
+USR-17,Algeciras,Desempleada,33
+USR-18,Chiclana de la Frontera,Activo,56
+USR-19,Chiclana de la Frontera,Desempleada,21
+USR-20,Chiclana de la Frontera,Activo,28
+USR-21,Chiclana de la Frontera,Activa,38
+USR-22,Chiclana de la Frontera,Estudiante,10
+USR-23,Chiclana de la Frontera,Desempleada,45
+USR-24,Chiclana de la Frontera,Activo,23
+USR-25,Chiclana de la Frontera,Jubilada,71
+USR-26,San Fernando,Activo,34
+USR-27,San Fernando,Desempleada,47
+USR-28,San Fernando,Estudiante,16
+USR-29,San Fernando,Activa,59
+USR-30,San Fernando,Activo,27
+USR-31,San Fernando,Activa,52
+USR-32,San Fernando,Activo,25
+USR-33,San Fernando,Estudiante,14`;
+
+    const COLORES = {
+      Activo: "var(--activo)",
+      Desempleado: "var(--desempleado)",
+      Estudiante: "var(--estudiante)",
+      Jubilado: "var(--jubilado)"
+    };
+
+    let todosLosDatos = [];
+    let poblacionSeleccionada = "Todas";
+
+    function parsearCsv(texto) {
+      const filas = [];
+      let fila = [];
+      let campo = "";
+      let dentroDeComillas = false;
+
+      for (let i = 0; i < texto.length; i += 1) {
+        const caracter = texto[i];
+        const siguiente = texto[i + 1];
+
+        if (caracter === '"' && dentroDeComillas && siguiente === '"') {
+          campo += '"';
+          i += 1;
+        } else if (caracter === '"') {
+          dentroDeComillas = !dentroDeComillas;
+        } else if (caracter === "," && !dentroDeComillas) {
+          fila.push(campo);
+          campo = "";
+        } else if ((caracter === "\n" || caracter === "\r") && !dentroDeComillas) {
+          if (caracter === "\r" && siguiente === "\n") i += 1;
+          fila.push(campo);
+          filas.push(fila);
+          fila = [];
+          campo = "";
+        } else {
+          campo += caracter;
+        }
+      }
+
+      if (campo || fila.length) {
+        fila.push(campo);
+        filas.push(fila);
+      }
+
+      const cabeceras = filas.shift().map((cabecera) => cabecera.trim());
+      return filas
+        .filter((valores) => valores.some(Boolean))
+        .map((valores) => Object.fromEntries(
+          cabeceras.map((cabecera, indice) => [cabecera, (valores[indice] || "").trim()])
+        ));
+    }
+
+    function normalizarSituacion(valor) {
+      if (valor === "Activo" || valor === "Activa") return "Activo";
+      if (valor === "Desempleado" || valor === "Desempleada") return "Desempleado";
+      if (valor === "Jubilado" || valor === "Jubilada") return "Jubilado";
+      return "Estudiante";
+    }
+
+    function prepararDatos(texto) {
+      return parsearCsv(texto).map((registro) => ({
+        codigo: registro.código,
+        poblacion: registro.Población,
+        situacion: normalizarSituacion(registro["Situación laboral"]),
+        edad: Number(registro.Edad)
+      })).filter((registro) => registro.poblacion && Number.isFinite(registro.edad));
+    }
+
+    function contar(datos, campo) {
+      return datos.reduce((resultado, registro) => {
+        resultado[registro[campo]] = (resultado[registro[campo]] || 0) + 1;
+        return resultado;
+      }, {});
+    }
+
+    function datosFiltrados() {
+      return poblacionSeleccionada === "Todas"
+        ? todosLosDatos
+        : todosLosDatos.filter((registro) => registro.poblacion === poblacionSeleccionada);
+    }
+
+    function crearFiltros() {
+      const poblaciones = [...new Set(todosLosDatos.map((registro) => registro.poblacion))].sort();
+      const contenedor = document.querySelector("#filtros");
+      contenedor.replaceChildren();
+
+      ["Todas", ...poblaciones].forEach((poblacion) => {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = poblacion;
+        boton.setAttribute("aria-pressed", String(poblacion === poblacionSeleccionada));
+        boton.addEventListener("click", () => {
+          poblacionSeleccionada = poblacion;
+          crearFiltros();
+          actualizar();
+        });
+        contenedor.append(boton);
+      });
+    }
+
+    function actualizarResumen(datos) {
+      const edadMedia = datos.reduce((suma, registro) => suma + registro.edad, 0) / datos.length;
+      const activos = datos.filter((registro) => registro.situacion === "Activo").length;
+      const poblaciones = new Set(datos.map((registro) => registro.poblacion)).size;
+
+      document.querySelector("#total").textContent = datos.length;
+      document.querySelector("#edad-media").textContent = `${edadMedia.toFixed(1)} años`;
+      document.querySelector("#activo-total").textContent = activos;
+      document.querySelector("#poblaciones").textContent = poblaciones;
+    }
+
+    function animarRellenos(contenedor) {
+      requestAnimationFrame(() => {
+        contenedor.querySelectorAll("[data-ancho]").forEach((elemento) => {
+          elemento.style.width = `${elemento.dataset.ancho}%`;
+        });
+      });
+    }
+
+    function renderPoblacion(datos) {
+      const contenedor = document.querySelector("#grafica-poblacion");
+      const conteos = contar(datos, "poblacion");
+      const entradas = Object.entries(conteos).sort((a, b) => b[1] - a[1]);
+      const maximo = Math.max(...entradas.map(([, valor]) => valor), 1);
+      contenedor.replaceChildren();
+
+      entradas.forEach(([poblacion, cantidad]) => {
+        const fila = document.createElement("div");
+        fila.className = "barra-fila";
+        fila.setAttribute("role", "listitem");
+        fila.innerHTML = `
+          <span>${poblacion}</span>
+          <span class="barra-trayecto"><span class="barra-relleno" data-ancho="${cantidad / maximo * 100}"></span></span>
+          <span class="barra-valor">${cantidad}</span>`;
+        contenedor.append(fila);
+      });
+
+      animarRellenos(contenedor);
+    }
+
+    function renderSituacion(datos) {
+      const contenedor = document.querySelector("#grafica-laboral");
+      const conteos = contar(datos, "situacion");
+      const orden = ["Activo", "Desempleado", "Estudiante", "Jubilado"];
+      const total = datos.length;
+      let acumulado = 0;
+      const segmentos = [];
+
+      orden.forEach((situacion) => {
+        const cantidad = conteos[situacion] || 0;
+        const porcentaje = cantidad / total * 100;
+        segmentos.push(`${COLORES[situacion]} ${acumulado}% ${acumulado + porcentaje}%`);
+        acumulado += porcentaje;
+      });
+
+      contenedor.innerHTML = `
+        <div class="donut" style="background: conic-gradient(${segmentos.join(",")})">
+          <div class="donut-centro"><strong>${total}</strong><span>usuarios</span></div>
+        </div>
+        <ul class="leyenda">
+          ${orden.map((situacion) => {
+            const cantidad = conteos[situacion] || 0;
+            const porcentaje = total ? cantidad / total * 100 : 0;
+            return `<li><span class="color" style="background:${COLORES[situacion]}"></span><span>${situacion}</span><span class="porcentaje">${porcentaje.toFixed(0)}%</span></li>`;
+          }).join("")}
+        </ul>`;
+    }
+
+    function renderEdades(datos) {
+      const contenedor = document.querySelector("#grafica-edades");
+      const grupos = ["10–19", "20–29", "30–39", "40–49", "50–59", "60–69", "70–79"];
+      const conteos = grupos.map((_, indice) => datos.filter((registro) => {
+        const inicio = (indice + 1) * 10;
+        return registro.edad >= inicio && registro.edad < inicio + 10;
+      }).length);
+      const maximo = Math.max(...conteos, 1);
+      contenedor.replaceChildren();
+
+      grupos.forEach((grupo, indice) => {
+        const columna = document.createElement("div");
+        const altura = conteos[indice] / maximo * 90;
+        columna.className = "edad-columna";
+        columna.style.setProperty("--altura", `${altura}%`);
+        columna.innerHTML = `
+          <span class="edad-valor">${conteos[indice]}</span>
+          <span class="edad-barra" data-altura="${altura}"></span>
+          <span class="edad-etiqueta">${grupo}</span>`;
+        contenedor.append(columna);
+      });
+
+      requestAnimationFrame(() => {
+        contenedor.querySelectorAll(".edad-columna").forEach((columna) => {
+          const barra = columna.querySelector(".edad-barra");
+          barra.style.height = `${barra.dataset.altura}%`;
+          columna.classList.add("visible");
+        });
+      });
+    }
+
+    function renderComparativa(datos) {
+      const contenedor = document.querySelector("#grafica-comparativa");
+      const leyenda = document.querySelector("#leyenda-comparativa");
+      const poblaciones = [...new Set(datos.map((registro) => registro.poblacion))].sort();
+      const orden = ["Activo", "Desempleado", "Estudiante", "Jubilado"];
+      contenedor.replaceChildren();
+
+      poblaciones.forEach((poblacion) => {
+        const registros = datos.filter((registro) => registro.poblacion === poblacion);
+        const conteos = contar(registros, "situacion");
+        const fila = document.createElement("div");
+        fila.className = "apilada-fila";
+        fila.innerHTML = `
+          <span>${poblacion}</span>
+          <span class="apilada-trayecto">
+            ${orden.map((situacion) => {
+              const porcentaje = (conteos[situacion] || 0) / registros.length * 100;
+              return `<span class="apilada-segmento" data-ancho="${porcentaje}" style="background:${COLORES[situacion]}" title="${situacion}: ${conteos[situacion] || 0}"></span>`;
+            }).join("")}
+          </span>
+          <span class="apilada-total">${registros.length}</span>`;
+        contenedor.append(fila);
+      });
+
+      leyenda.innerHTML = orden.map((situacion) =>
+        `<li><span class="color" style="background:${COLORES[situacion]}"></span><span>${situacion}</span></li>`
+      ).join("");
+      animarRellenos(contenedor);
+    }
+
+    function actualizar() {
+      const datos = datosFiltrados();
+      actualizarResumen(datos);
+      renderPoblacion(datos);
+      renderSituacion(datos);
+      renderEdades(datos);
+      renderComparativa(datos);
+    }
+
+    async function iniciar() {
+      const estado = document.querySelector("#estado-datos");
+      let texto = CSV_FALLBACK;
+      let origen = "copia integrada";
+
+      try {
+        const respuesta = await fetch("datos/usuarios_servicios_sociales_Cádiz - Datos anonimizados.csv");
+        if (!respuesta.ok) throw new Error(`No se pudo cargar el CSV (${respuesta.status})`);
+        texto = await respuesta.text();
+        origen = "archivo CSV";
+      } catch (error) {
+        console.info("Se usa la copia integrada del CSV:", error.message);
+      }
+
+      todosLosDatos = prepararDatos(texto);
+      crearFiltros();
+      actualizar();
+      estado.textContent = `${todosLosDatos.length} registros cargados desde ${origen}`;
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
